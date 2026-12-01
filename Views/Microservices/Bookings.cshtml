@@ -1,0 +1,52 @@
+@model List<RentIt.Models.BookingDto>
+
+@{
+    ViewData["Title"] = "Microservice Bookings";
+}
+
+<div class="container mt-4">
+    <h2>Rental Bookings</h2>
+    <p class="text-muted">Booking Service via Ocelot API Gateway</p>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">@ViewBag.Error</div>
+    }
+    else if (!Model.Any())
+    {
+        <div class="alert alert-info">No bookings available.</div>
+    }
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Equipment ID</th>
+                    <th>Customer ID</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Total Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.BookingId</td>
+                        <td>@item.EquipmentId</td>
+                        <td>@item.CustomerId</td>
+                        <td>@item.StartDate.ToString("dd-MM-yyyy")</td>
+                        <td>@item.EndDate.ToString("dd-MM-yyyy")</td>
+                        <td>₹@item.TotalAmount.ToString("N2")</td>
+                        <td>@item.Status</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <a href="/Microservices" class="btn btn-primary">Listings</a>
+    <a href="/Microservices/Deposits" class="btn btn-secondary">Deposits</a>
+</div>

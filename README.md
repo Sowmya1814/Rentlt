@@ -103,3 +103,21 @@ See docs/ResponsibleAI.md.
 ### Cloud Limitations
 Microsoft Foundry agent deployment remains pending
 because an active Azure subscription is unavailable.
+
+## Milestone 2 - Redis Cache Verification
+
+- Redis 8.0.5 installed using Ubuntu WSL 2.
+- ListingService connected to actual Redis.
+- First API request: HTTP 200, Cache MISS.
+- Second API request: HTTP 200, Cache HIT.
+- Redis key verified: RentIt:equipment-list.
+- Azure and Durable Functions build successful.
+- Listing, Booking and Deposit MVC integration verified.
+
+### Pending
+- Azure Functions runtime testing.
+- Service Bus execution.
+- Docker container execution.
+- Azure deployment, ACR and APIM.
+- Postman collection execution.
+

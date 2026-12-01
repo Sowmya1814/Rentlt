@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -29,6 +28,27 @@ namespace RentIt.Controllers
 
         public async Task<IActionResult> Index()
         {
+            return await LoadData<Equipment>(
+                "api/listing/Equipments", "Index");
+        }
+
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Bookings()
+        {
+            return await LoadData<BookingDto>(
+                "api/booking/Bookings", "Bookings");
+        }
+
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Deposits()
+        {
+            return await LoadData<DepositDto>(
+                "api/deposit/Deposits", "Deposits");
+        }
+
+        private async Task<IActionResult> LoadData<T>(
+            string endpoint, string viewName)
+        {
             var userId = User.FindFirstValue(
                 ClaimTypes.NameIdentifier);
 
@@ -51,16 +71,30 @@ namespace RentIt.Controllers
 
             try
             {
-                var equipments = await client
-                    .GetFromJsonAsync<List<Equipment>>(
-                        "api/listing/Equipments");
+                using var response = await client.GetAsync(endpoint);
 
-                return View(equipments ?? new List<Equipment>());
+                if (!response.IsSuccessStatusCode)
+                {
+                    ViewBag.Error =
+                        $"API request failed: {(int)response.StatusCode}";
+
+                    return View(viewName, new List<T>());
+                }
+
+                var data = await response.Content
+                    .ReadFromJsonAsync<List<T>>();
+
+                return View(viewName, data ?? new List<T>());
             }
             catch (HttpRequestException)
             {
-                ViewBag.Error = "Listing service is unavailable.";
-                return View(new List<Equipment>());
+                ViewBag.Error = "Microservice is unavailable.";
+                return View(viewName, new List<T>());
+            }
+            catch (TaskCanceledException)
+            {
+                ViewBag.Error = "API request timed out.";
+                return View(viewName, new List<T>());
             }
         }
     }

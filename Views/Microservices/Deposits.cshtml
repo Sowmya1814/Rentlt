@@ -1,0 +1,50 @@
+@model List<RentIt.Models.DepositDto>
+
+@{
+    ViewData["Title"] = "Microservice Deposits";
+}
+
+<div class="container mt-4">
+    <h2>Rental Deposits</h2>
+    <p class="text-muted">Deposit Service via Ocelot API Gateway</p>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">@ViewBag.Error</div>
+    }
+    else if (!Model.Any())
+    {
+        <div class="alert alert-info">No deposits available.</div>
+    }
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Deposit ID</th>
+                    <th>Booking ID</th>
+                    <th>Customer ID</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Created Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.DepositId</td>
+                        <td>@item.BookingId</td>
+                        <td>@item.CustomerId</td>
+                        <td>₹@item.Amount.ToString("N2")</td>
+                        <td>@item.Status</td>
+                        <td>@item.CreatedAt.ToString("dd-MM-yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <a href="/Microservices" class="btn btn-primary">Listings</a>
+    <a href="/Microservices/Bookings" class="btn btn-secondary">Bookings</a>
+</div>
