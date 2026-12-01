@@ -3,5 +3,6 @@
   <Project Path="DepositService/DepositService.csproj" />
   <Project Path="ListingService/ListingService.csproj" />
   <Project Path="RentIt.csproj" />
+  <Project Path="RentItFunctions/RentItFunctions.csproj" />
   <Project Path="RentItGateway/RentItGateway.csproj" />
 </Solution>

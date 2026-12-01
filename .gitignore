@@ -7,3 +7,5 @@
 .env
 .env.*
 **/appsettings.Development.json
+
+**/local.settings.json

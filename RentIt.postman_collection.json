@@ -1,0 +1,367 @@
+{
+  "item": [
+    {
+      "event": [
+        {
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    pm.collectionVariables.set(\"token\", pm.response.json().token);",
+              "}"
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "name": "Login - Generate JWT",
+      "request": {
+        "body": {
+          "raw": "{\"email\":\"{{email}}\",\"password\":\"{{password}}\"}",
+          "mode": "raw"
+        },
+        "url": "{{authUrl}}/api/auth/login",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Listing Service",
+      "item": [
+        {
+          "name": "GET - Listing Service",
+          "request": {
+            "url": "{{gatewayUrl}}/api/listing/Equipments",
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET BY ID - Listing Service",
+          "request": {
+            "url": "{{gatewayUrl}}/api/listing/Equipments/{{equipmentId}}",
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "POST - Listing Service",
+          "request": {
+            "body": {
+              "raw": "{\r\n  \"description\": \"Camera for rent\",\r\n  \"isAvailable\": true,\r\n  \"name\": \"Canon Camera\",\r\n  \"dailyRate\": 500,\r\n  \"depositAmount\": 2000,\r\n  \"imageUrl\": \"/images/camera.jpg\",\r\n  \"categoryId\": 1\r\n}",
+              "mode": "raw"
+            },
+            "url": "{{gatewayUrl}}/api/listing/Equipments",
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "PUT - Listing Service",
+          "request": {
+            "body": {
+              "raw": "{\r\n  \"imageUrl\": \"/images/camera.jpg\",\r\n  \"depositAmount\": 2000,\r\n  \"dailyRate\": 500,\r\n  \"equipmentId\": 1,\r\n  \"name\": \"Canon Camera\",\r\n  \"categoryId\": 1,\r\n  \"isAvailable\": true,\r\n  \"description\": \"Camera for rent\"\r\n}",
+              "mode": "raw"
+            },
+            "url": "{{gatewayUrl}}/api/listing/Equipments/{{equipmentId}}",
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "DELETE - Listing Service",
+          "request": {
+            "url": "{{gatewayUrl}}/api/listing/Equipments/{{equipmentId}}",
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Booking Service",
+      "item": [
+        {
+          "name": "GET - Booking Service",
+          "request": {
+            "url": "{{gatewayUrl}}/api/booking/Bookings",
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET BY ID - Booking Service",
+          "request": {
+            "url": "{{gatewayUrl}}/api/booking/Bookings/{{bookingId}}",
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "POST - Booking Service",
+          "request": {
+            "body": {
+              "raw": "{\r\n  \"startDate\": \"2026-12-10T10:00:00\",\r\n  \"status\": \"Pending\",\r\n  \"endDate\": \"2026-12-12T10:00:00\",\r\n  \"customerId\": 101,\r\n  \"equipmentId\": 1,\r\n  \"totalAmount\": 1000\r\n}",
+              "mode": "raw"
+            },
+            "url": "{{gatewayUrl}}/api/booking/Bookings",
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "PUT - Booking Service",
+          "request": {
+            "body": {
+              "raw": "{\r\n  \"startDate\": \"2026-12-10T10:00:00\",\r\n  \"bookingId\": 1,\r\n  \"status\": \"Pending\",\r\n  \"endDate\": \"2026-12-12T10:00:00\",\r\n  \"customerId\": 101,\r\n  \"equipmentId\": 1,\r\n  \"totalAmount\": 1000\r\n}",
+              "mode": "raw"
+            },
+            "url": "{{gatewayUrl}}/api/booking/Bookings/{{bookingId}}",
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "DELETE - Booking Service",
+          "request": {
+            "url": "{{gatewayUrl}}/api/booking/Bookings/{{bookingId}}",
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deposit Service",
+      "item": [
+        {
+          "name": "GET - Deposit Service",
+          "request": {
+            "url": "{{gatewayUrl}}/api/deposit/Deposits",
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET BY ID - Deposit Service",
+          "request": {
+            "url": "{{gatewayUrl}}/api/deposit/Deposits/{{depositId}}",
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "POST - Deposit Service",
+          "request": {
+            "body": {
+              "raw": "{\r\n  \"customerId\": 101,\r\n  \"amount\": 2000,\r\n  \"bookingId\": 1,\r\n  \"status\": \"Pending\"\r\n}",
+              "mode": "raw"
+            },
+            "url": "{{gatewayUrl}}/api/deposit/Deposits",
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "PUT - Deposit Service",
+          "request": {
+            "body": {
+              "raw": "{\r\n  \"customerId\": 101,\r\n  \"depositId\": 1,\r\n  \"amount\": 2000,\r\n  \"bookingId\": 1,\r\n  \"status\": \"Pending\"\r\n}",
+              "mode": "raw"
+            },
+            "url": "{{gatewayUrl}}/api/deposit/Deposits/{{depositId}}",
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "DELETE - Deposit Service",
+          "request": {
+            "url": "{{gatewayUrl}}/api/deposit/Deposits/{{depositId}}",
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "gatewayUrl",
+      "value": "http://localhost:5236"
+    },
+    {
+      "key": "authUrl",
+      "value": "http://localhost:5256"
+    },
+    {
+      "key": "email",
+      "value": "admin@rentit.com"
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "equipmentId",
+      "value": "1"
+    },
+    {
+      "key": "bookingId",
+      "value": "1"
+    },
+    {
+      "key": "depositId",
+      "value": "1"
+    }
+  ],
+  "info": {
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "name": "RentIt Microservices API",
+    "description": "JWT Authentication and CRUD APIs through Ocelot Gateway"
+  }
+}

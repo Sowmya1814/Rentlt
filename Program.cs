@@ -8,10 +8,36 @@ using RentIt.Repositories.Interfaces;
 using RentIt.Services;
 using RentIt.Services.Interfaces;
 using RentIt.Filters;
+using Azure.Identity;
+using Azure.Extensions.AspNetCore.Configuration.Secrets;
 
 using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Azure Key Vault integration
+var keyVaultUri = builder.Configuration["Azure:KeyVaultUri"];
+
+if (!string.IsNullOrWhiteSpace(keyVaultUri))
+{
+    builder.Configuration.AddAzureKeyVault(
+        new Uri(keyVaultUri),
+        new DefaultAzureCredential());
+}
+
+// Azure App Configuration integration
+var appConfigEndpoint =
+    builder.Configuration["Azure:AppConfigEndpoint"];
+
+if (!string.IsNullOrWhiteSpace(appConfigEndpoint))
+{
+    builder.Configuration.AddAzureAppConfiguration(options =>
+    {
+        options.Connect(
+            new Uri(appConfigEndpoint),
+            new DefaultAzureCredential());
+    });
+}
 
 builder.Services.AddControllersWithViews(options =>
 {
@@ -21,6 +47,12 @@ builder.Services.AddControllersWithViews(options =>
 builder.Services.AddScoped<IEquipmentRepository, EquipmentRepository>();
 builder.Services.AddScoped<IEquipmentService, EquipmentService>();
 builder.Services.AddScoped<LoggingActionFilter>();
+builder.Services.AddScoped<JwtTokenService>();
+
+builder.Services.AddHttpClient("RentItGateway", client =>
+{
+    client.BaseAddress = new Uri("http://localhost:5236/");
+});
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
