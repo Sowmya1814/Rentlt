@@ -1,0 +1,73 @@
+
+@model List<RentIt.Models.Equipment>
+
+@{
+    ViewData["Title"] = "Microservice Listings";
+}
+
+<div class="container mt-4">
+
+    <h2>Equipment Listings</h2>
+
+    <p class="text-muted">
+        Powered by Ocelot API Gateway and Listing Microservice
+    </p>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.Error
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            No equipment listings available.
+        </div>
+    }
+
+    <div class="row">
+        @foreach (var item in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm">
+
+                    <img src="@item.ImageUrl"
+                         class="card-img-top"
+                         alt="@item.Name"
+                         style="height:220px;object-fit:cover;" />
+
+                    <div class="card-body">
+                        <h5 class="card-title">@item.Name</h5>
+
+                        <p>@item.Description</p>
+
+                        <p>
+                            <strong>Daily Rate:</strong>
+                            ₹@item.DailyRate
+                        </p>
+
+                        <p>
+                            <strong>Deposit:</strong>
+                            ₹@item.DepositAmount
+                        </p>
+
+                        @if (item.IsAvailable)
+                        {
+                            <span class="badge bg-success">
+                                Available
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">
+                                Unavailable
+                            </span>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

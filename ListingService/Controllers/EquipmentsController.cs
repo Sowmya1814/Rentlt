@@ -3,28 +3,59 @@ using ListingService.Data;
 using ListingService.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Caching.Distributed;
+using System.Text.Json;
 
 namespace ListingService.Controllers
 {
-    [Route("api/[controller]")]
     [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
     public class EquipmentsController : ControllerBase
     {
         private readonly ListingServiceDbContext _context;
+        private readonly IDistributedCache _cache;
 
-        public EquipmentsController(ListingServiceDbContext context)
+        private const string CacheKey = "equipment-list";
+
+        public EquipmentsController(
+            ListingServiceDbContext context,
+            IDistributedCache cache)
         {
             _context = context;
+            _cache = cache;
         }
 
-        // GET: api/Equipments
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Equipment>>> GetEquipments()
         {
-            return await _context.Equipments.ToListAsync();
+            var cachedData = await _cache.GetStringAsync(CacheKey);
+
+            if (cachedData != null)
+            {
+                Response.Headers["X-Cache"] = "HIT";
+
+                return Ok(JsonSerializer.Deserialize<List<Equipment>>(
+                    cachedData));
+            }
+
+            var equipments = await _context.Equipments.ToListAsync();
+
+            await _cache.SetStringAsync(
+                CacheKey,
+                JsonSerializer.Serialize(equipments),
+                new DistributedCacheEntryOptions
+                {
+                    AbsoluteExpirationRelativeToNow =
+                        TimeSpan.FromMinutes(5)
+                });
+
+            Response.Headers["X-Cache"] = "MISS";
+
+            return Ok(equipments);
         }
 
-        // GET: api/Equipments/5
         [HttpGet("{id}")]
         public async Task<ActionResult<Equipment>> GetEquipment(int id)
         {
@@ -36,33 +67,46 @@ namespace ListingService.Controllers
             return equipment;
         }
 
-        // POST: api/Equipments
         [HttpPost]
-        public async Task<ActionResult<Equipment>> CreateEquipment(Equipment equipment)
+        [Authorize(Roles = "Admin,Owner")]
+        public async Task<ActionResult<Equipment>> CreateEquipment(
+            Equipment equipment)
         {
             _context.Equipments.Add(equipment);
             await _context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetEquipment),
-                new { id = equipment.EquipmentId }, equipment);
+            await _cache.RemoveAsync(CacheKey);
+
+            return CreatedAtAction(
+                nameof(GetEquipment),
+                new { id = equipment.EquipmentId },
+                equipment);
         }
 
-        // PUT: api/Equipments/5
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateEquipment(int id, Equipment equipment)
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> UpdateEquipment(
+            int id, Equipment equipment)
         {
             if (id != equipment.EquipmentId)
                 return BadRequest();
 
+            var exists = await _context.Equipments
+                .AnyAsync(e => e.EquipmentId == id);
+
+            if (!exists)
+                return NotFound();
+
             _context.Entry(equipment).State = EntityState.Modified;
 
             await _context.SaveChangesAsync();
+            await _cache.RemoveAsync(CacheKey);
 
             return NoContent();
         }
 
-        // DELETE: api/Equipments/5
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteEquipment(int id)
         {
             var equipment = await _context.Equipments.FindAsync(id);
@@ -71,7 +115,9 @@ namespace ListingService.Controllers
                 return NotFound();
 
             _context.Equipments.Remove(equipment);
+
             await _context.SaveChangesAsync();
+            await _cache.RemoveAsync(CacheKey);
 
             return NoContent();
         }
