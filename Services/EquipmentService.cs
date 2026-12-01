@@ -1,14 +1,11 @@
-
 using RentIt.Models;
 using RentIt.Repositories.Interfaces;
 using RentIt.Services.Interfaces;
 
 namespace RentIt.Services
 {
-
     public delegate void EquipmentAddedEventHandler(
-    object? sender, Equipment equipment);
-
+        object? sender, Equipment equipment);
 
     public class EquipmentService : IEquipmentService
     {
@@ -17,11 +14,7 @@ namespace RentIt.Services
         public EquipmentService(IEquipmentRepository repository)
         {
             _repository = repository;
-
-            EquipmentAdded += (sender, equipment) =>
-            {
-                Console.WriteLine($"New equipment added: {equipment.Name}");
-            };
+            EquipmentAdded += WriteEquipmentAddedMessage;
         }
 
         public async Task<List<Equipment>> GetAllAsync()
@@ -37,7 +30,6 @@ namespace RentIt.Services
         public async Task AddAsync(Equipment equipment)
         {
             await _repository.AddAsync(equipment);
-
             EquipmentAdded?.Invoke(this, equipment);
         }
 
@@ -57,5 +49,11 @@ namespace RentIt.Services
         }
 
         public event EquipmentAddedEventHandler? EquipmentAdded;
+
+        private static void WriteEquipmentAddedMessage(
+            object? sender, Equipment equipment)
+        {
+            Console.WriteLine($"New equipment added: {equipment.Name}");
+        }
     }
 }

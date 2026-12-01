@@ -43,7 +43,7 @@ Run each project in a separate terminal.
 ## Unit Testing
     dotnet test RentIt.Tests/RentIt.Tests.csproj
 
-Results: 10 passed, 0 failed.
+Results: 12 passed, 0 failed.
 
 ## DevOps
 - GitHub feature branch
@@ -59,3 +59,47 @@ Results: 10 passed, 0 failed.
 - Dependency security warnings remain.
 - MVC API integration currently covers listing retrieval.
 - SQL Server databases and matching JWT user secrets must be configured.
+## NuGet Vulnerability Analysis
+
+GitHub Copilot assisted in identifying vulnerable
+transitive dependencies.
+
+| Package | Version | Severity |
+|---|---|---|
+| NuGet.Packaging | 6.12.1 | Low |
+| NuGet.Protocol | 6.12.1 | Low |
+| System.Security.Cryptography.Pkcs | 9.0.11 | Moderate and High |
+
+Dependency upgrades and security remediation are pending.
+
+All 12 xUnit tests passed successfully after refactoring.
+## Milestone 4 - AI Integration
+
+### GitHub Copilot
+- Code generation and refactoring
+- Unit test generation
+- Dependency vulnerability analysis
+- Technical documentation
+- 12 unit tests passed
+
+### MCP Integration
+- ListingService provides equipment rental listings.
+- BookingService manages rental bookings.
+- DepositService manages deposit records.
+- Ocelot API Gateway routes requests to microservices.
+- Each microservice uses a separate SQL Server database.
+- JWT authentication protects API endpoints.
+- Equipment and booking retrieval tested successfully.
+
+### Local RAG
+- Keyword-based retrieval from README documentation.
+- MCP search_documentation tool retrieves relevant context.
+- GitHub Copilot generates grounded answers.
+- Local retrieval and answer generation tested.
+
+### Responsible AI
+See docs/ResponsibleAI.md.
+
+### Cloud Limitations
+Microsoft Foundry agent deployment remains pending
+because an active Azure subscription is unavailable.
