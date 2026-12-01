@@ -147,5 +147,47 @@ namespace RentIt.Tests
 
             Assert.False(result);
         }
+
+        // Add inside EquipmentServiceTests
+
+[Fact]
+public async Task AddAsync_PersistsEquipmentBeforeRaisingEquipmentAdded()
+{
+    var equipment = CreateEquipment();
+    var repositoryCalled = false;
+    Equipment? eventEquipment = null;
+
+    _repositoryMock.Setup(r => r.AddAsync(equipment))
+        .Callback(() => repositoryCalled = true)
+        .Returns(System.Threading.Tasks.Task.CompletedTask);
+
+    _service.EquipmentAdded += (_, addedEquipment) =>
+    {
+        Assert.True(repositoryCalled);
+        eventEquipment = addedEquipment;
+    };
+
+    await _service.AddAsync(equipment);
+
+    Assert.Same(equipment, eventEquipment);
+    _repositoryMock.Verify(r => r.AddAsync(equipment), Times.Once);
+}
+
+[Fact]
+public async Task AddAsync_WhenRepositoryFails_DoesNotRaiseEquipmentAdded()
+{
+    var equipment = CreateEquipment();
+    var eventRaised = false;
+
+    _repositoryMock.Setup(r => r.AddAsync(equipment))
+        .ThrowsAsync(new InvalidOperationException("Persistence failed"));
+
+    _service.EquipmentAdded += (_, _) => eventRaised = true;
+
+    await Assert.ThrowsAsync<InvalidOperationException>(
+        () => _service.AddAsync(equipment));
+
+    Assert.False(eventRaised);
+}
     }
 }

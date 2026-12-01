@@ -5,4 +5,5 @@
   <Project Path="RentIt.csproj" />
   <Project Path="RentItFunctions/RentItFunctions.csproj" />
   <Project Path="RentItGateway/RentItGateway.csproj" />
+  <Project Path="RentItMcp/RentItMcp.csproj" />
 </Solution>
