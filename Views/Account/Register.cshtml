@@ -1,0 +1,64 @@
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="account-page">
+    <div class="text-center mb-4">
+        <h2>Create Your Account</h2>
+        <p>Join RentIt to explore and rent equipment.</p>
+    </div>
+
+    <form asp-controller="Account" asp-action="Register" method="post">
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label for="fullName" class="form-label">Full Name</label>
+            <input id="fullName" name="fullName" class="form-control"
+                   placeholder="Enter your full name"
+                   required maxlength="100" autocomplete="name" />
+        </div>
+
+        <div class="mb-3">
+            <label for="email" class="form-label">Email Address</label>
+            <input id="email" name="email" type="email" class="form-control"
+                   placeholder="Enter your email"
+                   required maxlength="150" autocomplete="email" />
+        </div>
+
+        <div class="mb-3">
+            <label for="phoneNumber" class="form-label">Phone Number</label>
+            <input id="phoneNumber" name="phoneNumber" type="tel"
+                   class="form-control" placeholder="Enter your phone number"
+                   maxlength="15" autocomplete="tel" />
+        </div>
+
+        
+        <div class="mb-3">
+            <label for="role" class="form-label">Register As</label>
+            <select id="role" name="role" class="form-select" required>
+                <option value="">Select Account Type</option>
+                <option value="Renter">Renter</option>
+                <option value="Owner">Owner</option>
+            </select>
+        </div>
+
+
+        <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input id="password" name="password" type="password"
+                   class="form-control" placeholder="Minimum 8 characters"
+                   required minlength="8" autocomplete="new-password" />
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">
+            Create Account
+        </button>
+    </form>
+
+    <p class="text-center mt-4 mb-0">
+        Already registered?
+        <a asp-controller="Account" asp-action="Login">Login</a>
+    </p>
+</div>

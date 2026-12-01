@@ -1,0 +1,553 @@
+﻿
+@using Microsoft.EntityFrameworkCore
+@inject RentIt.Models.ApplicationDbContext Context
+
+@{
+    var navbarCategories = await Context.Categories
+        .AsNoTracking()
+        .OrderBy(c => c.Name)
+        .ToListAsync();
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - RentIt</title>
+
+    <script type="importmap"></script>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/RentIt.styles.css" asp-append-version="true" />
+
+    <style>
+        .navbar {
+            padding: 13px 4%;
+            background: #ffffff !important;
+            border-bottom: 1px solid #eee9e2 !important;
+            box-shadow: 0 3px 12px rgba(0,0,0,.035);
+        }
+
+        .navbar-brand {
+            color: #f47735 !important;
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .navbar-nav .nav-link {
+            color: #444 !important;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 10px 13px !important;
+            border-radius: 8px;
+        }
+
+        .navbar-nav .nav-link:hover {
+            color: #db5d20 !important;
+            background: #fff0e5;
+        }
+
+        .category-dropdown {
+            position: relative;
+        }
+
+        .category-dropdown .dropdown-menu {
+            min-width: 210px;
+            padding: 8px;
+            border: 1px solid #eee9e2;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,.10);
+        }
+
+        .category-dropdown .dropdown-item {
+            padding: 10px 13px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .category-dropdown .dropdown-item:hover {
+            color: #db5d20;
+            background: #fff0e5;
+        }
+
+        .category-dropdown .dropdown-header {
+            color: #db5d20;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        @@media (min-width: 576px) {
+            .category-dropdown:hover > .dropdown-menu {
+                display: block;
+                margin-top: 0;
+            }
+        }
+
+        .navbar .btn-outline-secondary {
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        footer.footer {
+            padding: 12px 0;
+            background: white;
+            font-size: 13px;
+        }
+
+        footer a {
+            color: #db5d20;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        .rentit-support {
+        position: fixed;
+        right: 22px;
+        bottom: 25px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .support-btn {
+        width: 190px;
+        min-height: 46px;
+        border: none;
+        border-radius: 30px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 18px;
+        color: white;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        box-shadow: 0 4px 14px rgba(0,0,0,.15);
+        cursor: pointer;
+        transition: transform .2s;
+    }
+
+    .support-btn:hover {
+        color: white;
+        transform: translateX(-5px);
+    }
+
+    .enquiry-btn { background: #f47735; }
+    .whatsapp-btn { background: #25D366; }
+    .call-btn { background: #2563eb; }
+    .call-btn,
+    .call-btn:hover,
+    .call-btn:focus {
+        color: #ffffff !important;
+    }
+    .chatbot-btn { background: #6845c5; }
+
+    .rentit-chat {
+        display: none;
+        position: fixed;
+        right: 225px;
+        bottom: 25px;
+        width: 320px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 25px rgba(0,0,0,.2);
+        z-index: 10000;
+        overflow: hidden;
+    }
+
+    .chat-header {
+        background: #f47735;
+        color: white;
+        padding: 15px;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .chat-header button {
+        border: none;
+        background: transparent;
+        color: white;
+        font-size: 23px;
+    }
+
+    .chat-body {
+        padding: 15px;
+    }
+
+    .chat-body button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        padding: 9px;
+        margin: 7px 0;
+        border: 1px solid #eee;
+        border-radius: 8px;
+        background: #fff8f3;
+        font-size: 13px;
+    }
+
+    .bot-message {
+        background: #f3f3f3;
+        padding: 10px;
+        border-radius: 10px;
+        font-size: 13px;
+    }
+
+    #chatAnswer {
+        font-size: 13px;
+        margin-top: 10px;
+    }
+
+    @@media (max-width: 576px) {
+        .rentit-support {
+            right: 12px;
+            bottom: 15px;
+        }
+
+        .support-btn {
+            width: 165px;
+            min-height: 42px;
+            font-size: 12px;
+        }
+
+        .rentit-chat {
+            right: 10px;
+            bottom: 220px;
+            width: min(320px, calc(100vw - 20px));
+        }
+    }
+    </style>
+</head>
+
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom mb-3">
+            <div class="container-fluid">
+
+                <a class="navbar-brand"
+                   asp-controller="Home"
+                   asp-action="Index">
+                    RentIt
+                </a>
+
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#navbarSupportedContent"
+                        aria-controls="navbarSupportedContent"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="navbar-collapse collapse"
+                     id="navbarSupportedContent">
+
+                    
+                <ul class="navbar-nav flex-grow-1">
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link"
+                            asp-controller="Admin"
+                            asp-action="Index">
+                                Admin Dashboard
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                            asp-controller="Admin"
+                            asp-action="Users">
+                                User Management
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                            asp-controller="Admin"
+                            asp-action="Equipments">
+                                Equipment Management
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                            asp-controller="Admin"
+                            asp-action="Categories">
+                                Category Management
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                            asp-controller="Admin"
+                            asp-action="Bookings">
+                                Booking Management
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                            asp-controller="Admin"
+                            asp-action="Reviews">
+                                Review Management
+                            </a>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link"
+                            asp-controller="Home"
+                            asp-action="Index">
+                                Home
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                            asp-controller="Equipments"
+                            asp-action="Index">
+                                Browse Equipment
+                            </a>
+                        </li>
+
+                        <li class="nav-item dropdown category-dropdown">
+                            <a class="nav-link dropdown-toggle"
+                            href="#"
+                            id="categoriesDropdown"
+                            role="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false">
+                                Categories
+                            </a>
+
+                            <ul class="dropdown-menu"
+                                aria-labelledby="categoriesDropdown">
+                                <li>
+                                    <span class="dropdown-header">EXPLORE CATEGORIES</span>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item"
+                                    asp-controller="Equipments"
+                                    asp-action="Index">
+                                        All Categories
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider" /></li>
+
+                                @foreach (var category in navbarCategories)
+                                {
+                                    <li>
+                                        <a class="dropdown-item"
+                                        asp-controller="Equipments"
+                                        asp-action="Index"
+                                        asp-route-categoryId="@category.CategoryId">
+                                            @category.Name
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        </li>
+
+                        @if (User.IsInRole("Owner"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                asp-controller="Equipments"
+                                asp-action="Create">
+                                    Add Equipment
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                asp-controller="Categories"
+                                asp-action="Index">
+                                    Manage Categories
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                asp-controller="Bookings"
+                                asp-action="ManageBookings">
+                                    Manage Bookings
+                                </a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Renter"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                asp-controller="Bookings"
+                                asp-action="MyBookings">
+                                    My Bookings
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                asp-controller="Cart"
+                                asp-action="Index">
+                                    🛒 My Cart
+                                </a>
+                            </li>
+                        }
+                    }
+
+                </ul>
+
+
+                    <ul class="navbar-nav align-items-sm-center">
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <span class="nav-link">
+                                    Hi, @User.Identity.Name
+                                </span>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                asp-controller="Profile"
+                                asp-action="Index">
+                                    My Profile
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <form asp-controller="Account"
+                                      asp-action="Logout"
+                                      method="post"
+                                      class="d-inline">
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit"
+                                            class="btn btn-outline-secondary btn-sm mt-1">
+                                        Logout
+                                    </button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Account"
+                                   asp-action="Login">
+                                    Login
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Account"
+                                   asp-action="Register">
+                                    Register
+                                </a>
+                            </li>
+                        }
+
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container d-flex justify-content-between align-items-center flex-wrap py-2">
+
+            <span>&copy; 2026 RentIt. All rights reserved.</span>
+
+            <div>
+                <a href="/#about" class="me-3">About Us</a>
+                <a href="/#how-it-works" class="me-3">How It Works</a>
+                <a asp-controller="Home"
+                   asp-action="Privacy">
+                    Privacy Policy
+                </a>
+            </div>
+
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <!-- RentIt Floating Support -->
+    <div class="rentit-support">
+
+        <a href="/Home/Enquiry" class="support-btn enquiry-btn">
+            <span>✉</span> Enquiry
+        </a>
+
+        <a href="https://wa.me/910000000000"
+        target="_blank" class="support-btn whatsapp-btn">
+            <span>◉</span> WhatsApp
+        </a>
+
+        <a href="tel:+910000000000" class="support-btn call-btn">
+            <span>☎</span> Call Us
+        </a>
+
+        <button type="button" class="support-btn chatbot-btn"
+                onclick="toggleRentItChat()">
+            <span>🤖</span> RentIt Assistant
+        </button>
+
+    </div>
+
+    <div id="rentitChat" class="rentit-chat">
+        <div class="chat-header">
+            <strong>🤖 RentIt Assistant</strong>
+            <button onclick="toggleRentItChat()">×</button>
+        </div>
+        <div class="chat-body">
+            <p class="bot-message">
+                Hi! Welcome to RentIt. How can I help you?
+            </p>
+            <button onclick="showAnswer('RentIt is an equipment rental marketplace where you can explore and rent equipment.')">What is RentIt?</button>
+            <button onclick="showAnswer('Browse equipment, select your dates and submit a booking request.')">How to rent equipment?</button>
+            <button onclick="showAnswer('You can register as a user and log in to access booking features.')">How to register?</button>
+            <div id="chatAnswer"></div>
+        </div>
+    </div>
+
+    
+
+    <script>
+        function toggleRentItChat() {
+            const chat = document.getElementById("rentitChat");
+            chat.style.display =
+                chat.style.display === "block" ? "none" : "block";
+        }
+
+        function showAnswer(answer) {
+            document.getElementById("chatAnswer").innerText = answer;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="BookingService/BookingService.csproj" />
+  <Project Path="DepositService/DepositService.csproj" />
+  <Project Path="ListingService/ListingService.csproj" />
+  <Project Path="RentIt.csproj" />
+  <Project Path="RentItGateway/RentItGateway.csproj" />
+</Solution>

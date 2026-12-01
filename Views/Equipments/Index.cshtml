@@ -1,0 +1,409 @@
+ @model IEnumerable<RentIt.Models.Equipment>
+
+@{
+    ViewData["Title"] = "Explore Equipment";
+    var equipmentList = Model ?? Enumerable.Empty<RentIt.Models.Equipment>();
+    var categories = equipmentList
+        .Where(e => e.Category != null)
+        .Select(e => e.Category!.Name)
+        .Distinct()
+        .OrderBy(c => c)
+        .ToList();
+}
+
+<style>
+    .rentit-page {
+        background: #f8f7f4;
+        padding: 30px;
+        border-radius: 20px;
+        min-height: 80vh;
+    }
+
+    .rentit-heading {
+        font-size: 2.3rem;
+        font-weight: 800;
+        color: #242424;
+    }
+
+    .rentit-subtitle {
+        color: #777;
+        margin-bottom: 25px;
+    }
+
+    .rentit-toolbar {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 25px;
+    }
+
+    .rentit-search, .rentit-filter {
+        background: white;
+        border: 1px solid #e7e3dc;
+        border-radius: 12px;
+        padding: 12px 15px;
+        outline: none;
+    }
+
+    .rentit-search {
+        flex: 1;
+        min-width: 220px;
+    }
+
+    .rentit-filter {
+        min-width: 190px;
+    }
+
+    .rentit-add {
+        background: #f47735;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 12px 18px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .rentit-add:hover {
+        background: #db5d20;
+        color: white;
+    }
+
+    .rentit-count {
+        color: #777;
+        margin-bottom: 18px;
+    }
+
+    .rentit-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .rentit-card {
+        background: white;
+        border: 1px solid #eee9e2;
+        border-radius: 17px;
+        overflow: hidden;
+        transition: transform .2s, box-shadow .2s;
+        min-width: 0;
+    }
+
+    .rentit-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(0,0,0,.08);
+    }
+
+    .rentit-image-wrap {
+        height: 185px;
+        background: #f0eee9;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .rentit-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .rentit-no-image {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #999;
+        font-size: 14px;
+    }
+
+    .rentit-status {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        border-radius: 20px;
+        padding: 5px 10px;
+        font-size: 11px;
+        font-weight: 700;
+        background: #e4f7e9;
+        color: #23783b;
+    }
+
+    .rentit-unavailable {
+        background: #ffebeb;
+        color: #bd3030;
+    }
+
+    .rentit-card-body {
+        padding: 16px;
+    }
+
+    .rentit-category {
+        color: #e66a2c;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+    .rentit-name {
+        font-size: 17px;
+        font-weight: 750;
+        margin: 7px 0;
+        color: #282828;
+        overflow-wrap: anywhere;
+    }
+
+    .rentit-description {
+        color: #777;
+        font-size: 13px;
+        min-height: 38px;
+        margin-bottom: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .rentit-price-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 8px;
+        border-top: 1px solid #eee;
+        padding-top: 13px;
+    }
+
+    .rentit-price {
+        font-size: 20px;
+        color: #f47735;
+        font-weight: 800;
+    }
+
+    .rentit-per-day {
+        font-size: 11px;
+        color: #888;
+    }
+
+    .rentit-deposit {
+        font-size: 12px;
+        color: #666;
+        text-align: right;
+    }
+
+    .rentit-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 15px;
+    }
+
+    .rentit-actions a {
+        font-size: 12px;
+        text-decoration: none;
+        border-radius: 8px;
+        padding: 7px 10px;
+    }
+
+    .rentit-details {
+        background: #f47735;
+        color: white;
+    }
+
+    .rentit-edit {
+        background: #f0f0f0;
+        color: #333;
+    }
+
+    .rentit-delete {
+        background: #fff0f0;
+        color: #c0392b;
+    }
+
+    .rentit-empty {
+        background: white;
+        border-radius: 15px;
+        padding: 40px 20px;
+        text-align: center;
+        color: #777;
+        grid-column: 1 / -1;
+    }
+
+    .rentit-export {
+        background: #287a55;
+        color: white;
+        border-radius: 12px;
+        padding: 12px 18px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .rentit-export:hover {
+        background: #206443;
+        color: white;
+    }
+
+    @@media (max-width: 1100px) {
+        .rentit-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 800px) {
+        .rentit-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .rentit-page {
+            padding: 18px;
+        }
+    }
+
+    @@media (max-width: 500px) {
+        .rentit-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .rentit-heading {
+            font-size: 1.8rem;
+        }
+    }
+
+    .rentit-cart-btn {
+    background: #fff0e5;
+    color: #db5d20;
+    border: 1px solid #f47735;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.rentit-cart-btn:hover {
+    background: #f47735;
+    color: white;
+}
+</style>
+
+<div class="rentit-page">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-2">
+        <div>
+            <h1 class="rentit-heading">Find Your Next Rental</h1>
+            <p class="rentit-subtitle">
+                Gadgets, modern equipment and sports essentials — rent what you need.
+            </p>
+        </div>
+
+        
+        @if (User.IsInRole("Owner"))
+        {
+            <div class="d-flex gap-2 flex-wrap">
+                <a asp-action="ExportCsv" class="rentit-export">Export CSV</a>
+                <a asp-action="Create" class="rentit-add">+ Add Equipment</a>
+            </div>
+
+            <form asp-action="ImportCsv"
+                method="post"
+                enctype="multipart/form-data"
+                class="d-flex gap-2 flex-wrap mb-4">
+
+                @Html.AntiForgeryToken()
+
+                <input type="file"
+                    name="csvFile"
+                    accept=".csv"
+                    class="form-control"
+                    style="max-width: 300px;"
+                    required />
+
+                <button type="submit" class="rentit-export">
+                    Import CSV
+                </button>
+            </form>
+        }
+
+    </div>
+
+    <div class="rentit-toolbar">
+        <input type="search"
+               id="equipmentSearch"
+               class="rentit-search"
+               placeholder="Search equipment..." />
+
+        <select id="categoryFilter" class="rentit-filter">
+            <option value="">All Categories</option>
+            @foreach (var category in categories)
+            {
+                <option value="@category">@category</option>
+            }
+        </select>
+
+        <select id="availabilityFilter" class="rentit-filter">
+            <option value="">All Availability</option>
+            <option value="available">Available</option>
+            <option value="unavailable">Not Available</option>
+        </select>
+    </div>
+
+    <p class="rentit-count">
+        Showing <strong id="visibleCount">@equipmentList.Count()</strong>
+        of <strong>@equipmentList.Count()</strong> equipment items
+    </p>
+
+    <div class="rentit-grid" id="equipmentGrid">
+    @await Html.PartialAsync("_EquipmentCards", equipmentList)
+</div>
+
+    <div id="noResults" class="rentit-empty" style="display:none;">
+        <h4>No matching equipment found</h4>
+        <p>Try another search or choose a different filter.</p>
+    </div>
+</div>
+
+<script>
+    const searchBox = document.getElementById("equipmentSearch");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const availabilityFilter = document.getElementById("availabilityFilter");
+    const equipmentGrid = document.getElementById("equipmentGrid");
+    const visibleCount = document.getElementById("visibleCount");
+    const noResults = document.getElementById("noResults");
+
+    let searchTimeout;
+
+    async function filterEquipment() {
+        const params = new URLSearchParams({
+            search: searchBox.value.trim(),
+            category: categoryFilter.value,
+            availability: availabilityFilter.value
+        });
+
+        try {
+            const response = await fetch(
+                `/equipments/search?${params.toString()}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Search request failed.");
+            }
+
+            const html = await response.text();
+            equipmentGrid.innerHTML = html;
+
+            const count = equipmentGrid.querySelectorAll(".rentit-card").length;
+
+            visibleCount.textContent = count;
+            noResults.style.display = count === 0 ? "block" : "none";
+        }
+        catch (error) {
+            console.error("AJAX search error:", error);
+        }
+    }
+
+    searchBox.addEventListener("input", () => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(filterEquipment, 300);
+    });
+
+    
+
+    categoryFilter.addEventListener("change", filterEquipment);
+    availabilityFilter.addEventListener("change", filterEquipment);
+</script>
+

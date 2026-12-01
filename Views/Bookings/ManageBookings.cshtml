@@ -1,0 +1,106 @@
+@model IEnumerable<RentIt.Models.Booking>
+
+@{
+    ViewData["Title"] = "Manage Bookings";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Manage Bookings</h2>
+
+    @if (TempData["BookingSuccess"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["BookingSuccess"]
+        </div>
+    }
+
+    @if (TempData["BookingError"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["BookingError"]
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">
+            No booking requests found for your equipment.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Equipment</th>
+                        <th>Renter</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Rental Amount</th>
+                        <th>Deposit</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var booking in Model)
+                    {
+                        <tr>
+                            <td>@booking.BookingId</td>
+                            <td>@booking.Equipment?.Name</td>
+                            <td>@booking.ApplicationUser?.FullName</td>
+                            <td>@booking.StartDate.ToString("dd-MM-yyyy")</td>
+                            <td>@booking.EndDate.ToString("dd-MM-yyyy")</td>
+                            <td>₹@booking.TotalAmount.ToString("N2")</td>
+                            <td>₹@booking.DepositAmount.ToString("N2")</td>
+                            <td>
+                                <span class="badge bg-secondary">
+                                    @booking.Status
+                                </span>
+                            </td>
+                            <td>
+                                @if (booking.Status == "Pending")
+                                {
+                                    <form asp-controller="Bookings"
+                                          asp-action="Approve"
+                                          method="post"
+                                          class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden"
+                                               name="bookingId"
+                                               value="@booking.BookingId" />
+                                        <button type="submit"
+                                                class="btn btn-success btn-sm">
+                                            Approve
+                                        </button>
+                                    </form>
+
+                                    <form asp-controller="Bookings"
+                                          asp-action="Reject"
+                                          method="post"
+                                          class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden"
+                                               name="bookingId"
+                                               value="@booking.BookingId" />
+                                        <button type="submit"
+                                                class="btn btn-danger btn-sm">
+                                            Reject
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">No action</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

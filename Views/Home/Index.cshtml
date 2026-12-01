@@ -1,0 +1,884 @@
+﻿
+@{
+    ViewData["Title"] = "Home";
+}
+
+<style>
+    .home-page {
+        color: #282828;
+        padding-bottom: 45px;
+    }
+
+    /* TOP FULL-WIDTH SLIDER */
+    .rentit-slider {
+        position: relative;
+        width: 100%;
+        height: 470px;
+        overflow: hidden;
+        border-radius: 0 0 18px 18px;
+        background: #ffe5d3;
+        margin-bottom: 55px;
+    }
+
+    .rentit-slide {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity .8s ease, visibility .8s ease;
+        background-size: cover;
+        background-position: center;
+    }
+
+    .rentit-slide.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .rentit-slide::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+            90deg,
+            rgba(255, 225, 204, 0.96) 0%,
+            rgba(255, 225, 204, 0.82) 30%,
+            rgba(255, 225, 204, 0.35) 48%,
+            rgba(255, 225, 204, 0.05) 65%,
+            rgba(255, 225, 204, 0) 78%
+        );
+        z-index: 1;
+    }
+
+    .slide-content {
+        position: relative;
+        z-index: 2;
+        max-width: 600px;
+        padding: 45px 8%;
+    }
+
+    .slide-count {
+        display: inline-block;
+        background: white;
+        color: #e96727;
+        padding: 8px 15px;
+        border-radius: 25px;
+        font-size: 12px;
+        font-weight: 800;
+        margin-bottom: 22px;
+    }
+
+    .slide-content h2 {
+        font-size: clamp(38px, 5vw, 65px);
+        font-weight: 850;
+        line-height: 1.05;
+        letter-spacing: -2px;
+        margin-bottom: 15px;
+    }
+
+    .slide-content p {
+        font-size: 20px;
+        color: #71665e;
+        margin-bottom: 25px;
+    }
+
+    .slide-button {
+        display: inline-block;
+        padding: 13px 23px;
+        color: #e96727;
+        background: white;
+        border: 1px solid #e96727;
+        border-radius: 10px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .slide-button:hover {
+        background: #f47735;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .slide-arrow {
+        position: absolute;
+        z-index: 5;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 46px;
+        height: 46px;
+        border: none;
+        border-radius: 50%;
+        background: white;
+        color: #e96727;
+        font-size: 24px;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(0,0,0,.08);
+    }
+
+    .slide-prev {
+        left: 22px;
+    }
+
+    .slide-next {
+        right: 22px;
+    }
+
+    .slide-dots {
+        position: absolute;
+        z-index: 5;
+        bottom: 22px;
+        right: 35px;
+        display: flex;
+        gap: 8px;
+    }
+
+    .slide-dot {
+        width: 9px;
+        height: 9px;
+        padding: 0;
+        border: none;
+        border-radius: 20px;
+        background: white;
+        cursor: pointer;
+        transition: .3s;
+    }
+
+    .slide-dot.active {
+        width: 27px;
+        background: #f47735;
+    }
+
+    /* WELCOME SECTION */
+    .welcome-section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: 45px;
+        padding: 0 5% 55px;
+    }
+
+    .welcome-tag {
+        color: #e96727;
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        margin-bottom: 16px;
+    }
+
+    .welcome-content h1 {
+        font-size: clamp(38px, 4vw, 55px);
+        line-height: 1.1;
+        letter-spacing: -2px;
+        font-weight: 850;
+        margin-bottom: 18px;
+    }
+
+    .welcome-content h1 span {
+        color: #f47735;
+    }
+
+    .welcome-description {
+        max-width: 520px;
+        color: #777;
+        font-size: 15px;
+        line-height: 1.8;
+        margin-bottom: 23px;
+    }
+
+    .welcome-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .primary-btn, .secondary-btn {
+        display: inline-block;
+        padding: 13px 22px;
+        border-radius: 9px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+        transition: .2s;
+    }
+
+    .primary-btn {
+        color: white;
+        background: #f47735;
+        border: 1px solid #f47735;
+    }
+
+    .primary-btn:hover {
+        color: white;
+        background: #db5d20;
+        transform: translateY(-2px);
+    }
+
+    .secondary-btn {
+        color: #db5d20;
+        background: white;
+        border: 1px solid #f0c7ae;
+    }
+
+    .secondary-btn:hover {
+        color: #db5d20;
+        background: #fff2e9;
+    }
+
+    .welcome-search {
+        display: flex;
+        align-items: center;
+        max-width: 490px;
+        margin-top: 25px;
+        padding: 6px;
+        background: white;
+        border: 1px solid #eee2d9;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0,0,0,.05);
+    }
+
+    .welcome-search input {
+        flex: 1;
+        min-width: 0;
+        padding: 11px;
+        border: none;
+        outline: none;
+        font-size: 13px;
+    }
+
+    .welcome-search button {
+        padding: 11px 18px;
+        border: none;
+        border-radius: 8px;
+        color: white;
+        background: #f47735;
+        font-weight: 700;
+    }
+
+    /* BENEFITS */
+    .benefit-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        padding: 25px 18px;
+        margin: 0 4% 65px;
+        border-radius: 16px;
+        background: #fff2e9;
+    }
+
+    .benefit-item {
+        text-align: center;
+        padding: 8px;
+    }
+
+    .benefit-item strong {
+        display: block;
+        font-size: 16px;
+        margin-bottom: 8px;
+    }
+
+    .benefit-item span {
+        color: #888;
+        font-size: 13px;
+    }
+
+    /* COMMON SECTIONS */
+    .home-section {
+        margin: 0 4% 65px;
+        scroll-margin-top: 30px;
+    }
+
+    .section-title {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .section-title span {
+        color: #e86c2e;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 2px;
+    }
+
+    .section-title h2 {
+        margin-top: 8px;
+        font-size: 30px;
+        font-weight: 850;
+    }
+
+    .section-title p {
+        color: #888;
+        font-size: 14px;
+    }
+
+    .steps-grid, .features-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+    }
+
+    .step-card, .feature-card {
+        padding: 25px;
+        border: 1px solid #eee9e2;
+        border-radius: 15px;
+        background: white;
+        transition: .2s;
+    }
+
+    .step-card:hover, .feature-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(0,0,0,.06);
+    }
+
+    .step-number {
+        color: #f47735;
+        font-size: 27px;
+        font-weight: 850;
+        margin-bottom: 14px;
+    }
+
+    .feature-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 16px;
+        border-radius: 12px;
+        background: #fff0e5;
+        font-size: 24px;
+    }
+
+    .step-card h3, .feature-card h3 {
+        font-size: 17px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .step-card p, .feature-card p {
+        color: #888;
+        font-size: 13px;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    /* ABOUT */
+    .about-section {
+        display: grid;
+        grid-template-columns: .9fr 1.1fr;
+        align-items: center;
+        gap: 35px;
+        padding: 30px;
+        border-radius: 18px;
+        background: #fff1e6;
+    }
+
+    .about-visual {
+        min-height: 240px;
+        border-radius: 15px;
+        background:
+            linear-gradient(90deg, rgba(255,225,204,.1), rgba(255,225,204,.1)),
+            url("https://images.unsplash.com/photo-1581147036324-c1c8e6c1fbe0?auto=format&fit=crop&w=1000&q=85")
+            center/cover;
+    }
+
+    .about-content h2 {
+        font-size: 28px;
+        font-weight: 850;
+        margin: 10px 0 15px;
+    }
+
+    .about-content p {
+        color: #777;
+        font-size: 14px;
+        line-height: 1.9;
+    }
+
+    /* WHY RENTIT */
+    .safety-section {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+    }
+
+    .safety-item {
+        display: flex;
+        gap: 15px;
+        padding: 20px;
+        border: 1px solid #eee9e2;
+        border-radius: 13px;
+        background: white;
+    }
+
+    .safety-icon {
+        font-size: 25px;
+    }
+
+    .safety-item h3 {
+        font-size: 15px;
+        font-weight: 800;
+        margin-bottom: 5px;
+    }
+
+    .safety-item p {
+        color: #888;
+        font-size: 12px;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    /* FINAL CTA */
+    .final-cta {
+        margin: 0 4%;
+        padding: 42px 25px;
+        border-radius: 18px;
+        background: #292929;
+        color: white;
+        text-align: center;
+    }
+
+    .final-cta h2 {
+        color: white;
+        font-size: 29px;
+        font-weight: 850;
+        margin-bottom: 12px;
+    }
+
+    .final-cta p {
+        color: #ccc;
+        font-size: 14px;
+        margin-bottom: 23px;
+    }
+
+    @@media(max-width: 768px) {
+        .rentit-slider {
+            height: 390px;
+        }
+
+        .slide-content {
+            padding: 35px 9%;
+        }
+
+        .slide-content h2 {
+            font-size: 42px;
+        }
+
+        .slide-content p {
+            font-size: 16px;
+        }
+
+        .welcome-section {
+            grid-template-columns: 1fr;
+            padding: 0 5% 40px;
+        }
+
+        .steps-grid, .features-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .about-section {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media(max-width: 480px) {
+        .rentit-slider {
+            height: 350px;
+        }
+
+        .slide-content h2 {
+            font-size: 34px;
+        }
+
+        .slide-content p {
+            font-size: 14px;
+        }
+
+        .slide-prev {
+            left: 10px;
+        }
+
+        .slide-next {
+            right: 10px;
+        }
+
+        .slide-arrow {
+            width: 36px;
+            height: 36px;
+        }
+
+        .slide-dots {
+            right: 20px;
+        }
+
+        .steps-grid, .features-grid, .safety-section {
+            grid-template-columns: 1fr;
+        }
+
+        .benefit-strip {
+            grid-template-columns: 1fr;
+        }
+
+        .welcome-search {
+            flex-wrap: wrap;
+        }
+
+        .welcome-search button {
+            width: 100%;
+        }
+
+        .section-title h2 {
+            font-size: 25px;
+        }
+    }
+</style>
+
+<div class="home-page">
+
+    <!-- FULL WIDTH CATEGORY SLIDER -->
+    <section class="rentit-slider" id="rentitSlider">
+
+        <div class="rentit-slide active"
+             style="background-image: url('https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=2400&q=100');">
+            <div class="slide-content">
+                <span class="slide-count">01 / 05</span>
+                <h2>Camera & Gadgets</h2>
+                <p>Capture every moment.</p>
+                <a asp-controller="Equipments" asp-action="Index"
+                   class="slide-button">Explore Now →</a>
+            </div>
+        </div>
+
+        <div class="rentit-slide"
+             style="background-image: url('https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=2400&q=100');">
+            <div class="slide-content">
+                <span class="slide-count">02 / 05</span>
+                <h2>Tools & Equipment</h2>
+                <p>Get the right tools for every project.</p>
+                <a asp-controller="Equipments" asp-action="Index"
+                   class="slide-button">Explore Now →</a>
+            </div>
+        </div>
+
+        <div class="rentit-slide"
+             style="background-image: url('https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=2400&q=100');">
+            <div class="slide-content">
+                <span class="slide-count">03 / 05</span>
+                <h2>Sports & Outdoors</h2>
+                <p>Make every adventure count.</p>
+                <a asp-controller="Equipments" asp-action="Index"
+                   class="slide-button">Explore Now →</a>
+            </div>
+        </div>
+
+        <div class="rentit-slide"
+             style="background-image: url('https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=2400&q=100');">
+            <div class="slide-content">
+                <span class="slide-count">04 / 05</span>
+                <h2>Gaming Gear</h2>
+                <p>Level up your gaming experience.</p>
+                <a asp-controller="Equipments" asp-action="Index"
+                   class="slide-button">Explore Now →</a>
+            </div>
+        </div>
+
+        <div class="rentit-slide"
+             style="background-image: url('https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=2400&q=100');">
+            <div class="slide-content">
+                <span class="slide-count">05 / 05</span>
+                <h2>Audio Equipment</h2>
+                <p>Find your perfect sound.</p>
+                <a asp-controller="Equipments" asp-action="Index"
+                   class="slide-button">Explore Now →</a>
+            </div>
+        </div>
+
+        <button type="button" class="slide-arrow slide-prev"
+                aria-label="Previous slide" onclick="changeRentItSlide(-1)">‹</button>
+
+        <button type="button" class="slide-arrow slide-next"
+                aria-label="Next slide" onclick="changeRentItSlide(1)">›</button>
+
+        <div class="slide-dots">
+            <button class="slide-dot active" onclick="showRentItSlide(0)"></button>
+            <button class="slide-dot" onclick="showRentItSlide(1)"></button>
+            <button class="slide-dot" onclick="showRentItSlide(2)"></button>
+            <button class="slide-dot" onclick="showRentItSlide(3)"></button>
+            <button class="slide-dot" onclick="showRentItSlide(4)"></button>
+        </div>
+
+    </section>
+
+    <!-- WELCOME SECTION -->
+    <section class="welcome-section">
+
+        <div class="welcome-content">
+            <div class="welcome-tag">WELCOME TO RENTIT</div>
+
+            <h1>
+                Rent What You Need.
+                <span>When You Need It.</span>
+            </h1>
+
+            <p class="welcome-description">
+                Discover equipment for work, hobbies and everyday needs.
+                Find what you need, rent with ease, and make more of
+                the things you use.
+            </p>
+
+            <div class="welcome-buttons">
+                <a asp-controller="Equipments"
+                   asp-action="Index"
+                   class="primary-btn">
+                    Explore Equipment →
+                </a>
+
+                @if (User.Identity?.IsAuthenticated == true &&
+                     User.IsInRole("Owner"))
+                {
+                    <a asp-controller="Equipments"
+                       asp-action="Create"
+                       class="secondary-btn">
+                        + List Equipment
+                    </a>
+                }
+                else if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a asp-controller="Account"
+                       asp-action="Register"
+                       class="secondary-btn">
+                        Get Started
+                    </a>
+                }
+            </div>
+
+            <form class="welcome-search"
+                  asp-controller="Equipments"
+                  asp-action="Index"
+                  method="get">
+                <input type="text" name="search"
+                       placeholder="Search for equipment..." />
+                <button type="submit">Search</button>
+            </form>
+        </div>
+
+        <div class="benefit-strip">
+            <div class="benefit-item">
+                <strong>⌕ Easy Discovery</strong>
+                <span>Find equipment in one place</span>
+            </div>
+
+            <div class="benefit-item">
+                <strong>▦ Flexible Rentals</strong>
+                <span>Choose your rental dates</span>
+            </div>
+
+            <div class="benefit-item">
+                <strong>♧ Simple Requests</strong>
+                <span>Track booking approval</span>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="home-section" id="how-it-works">
+        <div class="section-title">
+            <span>GET STARTED</span>
+            <h2>How RentIt Works</h2>
+            <p>A simple process for renters and equipment owners.</p>
+        </div>
+
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-number">01</div>
+                <h3>Explore Equipment</h3>
+                <p>Browse available equipment and check its rental price and details.</p>
+            </div>
+
+            <div class="step-card">
+                <div class="step-number">02</div>
+                <h3>Request a Booking</h3>
+                <p>Sign in, select your rental dates and submit your booking request.</p>
+            </div>
+
+            <div class="step-card">
+                <div class="step-number">03</div>
+                <h3>Get Confirmation</h3>
+                <p>Track your booking and check the status after owner approval.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT RENTIT -->
+    <section class="home-section about-section" id="about">
+
+        <div class="about-visual"></div>
+
+        <div class="about-content">
+            <div class="welcome-tag">ABOUT RENTIT</div>
+            <h2>Making Equipment Rental Simple</h2>
+
+            <p>
+                RentIt is an equipment rental marketplace that connects
+                people who own equipment with people who need it.
+                Owners can list their equipment and manage booking
+                requests, while renters can explore listings and request
+                equipment for their required dates.
+            </p>
+
+            <a asp-controller="Equipments"
+               asp-action="Index"
+               class="primary-btn">
+                Discover RentIt →
+            </a>
+        </div>
+
+    </section>
+
+    <!-- WHY RENTIT -->
+    <section class="home-section">
+        <div class="section-title">
+            <span>WHY RENTIT</span>
+            <h2>A Smarter Way to Rent</h2>
+            <p>Useful features that make equipment rental convenient.</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">💰</div>
+                <h3>Cost Convenience</h3>
+                <p>Rent equipment for the time you need instead of purchasing every item.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Easy Booking</h3>
+                <p>Explore listings and submit booking requests through one platform.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📋</div>
+                <h3>Booking Management</h3>
+                <p>Owners can review requests and renters can track booking status.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- RENTAL DETAILS -->
+    <section class="home-section" id="trust">
+        <div class="section-title">
+            <span>RENT WITH CLARITY</span>
+            <h2>Designed for a Clear Rental Experience</h2>
+            <p>Important rental details are available throughout the process.</p>
+        </div>
+
+        <div class="safety-section">
+            <div class="safety-item">
+                <div class="safety-icon">📄</div>
+                <div>
+                    <h3>Clear Equipment Details</h3>
+                    <p>Review equipment descriptions, rental rates and deposit information.</p>
+                </div>
+            </div>
+
+            <div class="safety-item">
+                <div class="safety-icon">📆</div>
+                <div>
+                    <h3>Date-Based Requests</h3>
+                    <p>Select your rental period before sending a booking request.</p>
+                </div>
+            </div>
+
+            <div class="safety-item">
+                <div class="safety-icon">👤</div>
+                <div>
+                    <h3>Role-Based Access</h3>
+                    <p>Separate features are available for renters and equipment owners.</p>
+                </div>
+            </div>
+
+            <div class="safety-item">
+                <div class="safety-icon">🔔</div>
+                <div>
+                    <h3>Booking Status</h3>
+                    <p>Check whether a booking request is pending, approved or rejected.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="final-cta">
+        <h2>Ready to Get Started with RentIt?</h2>
+        <p>Explore equipment or join RentIt and list the equipment you own.</p>
+
+        <div class="welcome-buttons" style="justify-content:center;">
+            <a asp-controller="Equipments"
+               asp-action="Index"
+               class="primary-btn">
+                Explore Equipment →
+            </a>
+
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <a asp-controller="Account"
+                   asp-action="Register"
+                   class="secondary-btn">
+                    Create Account
+                </a>
+            }
+            else if (User.IsInRole("Owner"))
+            {
+                <a asp-controller="Equipments"
+                   asp-action="Create"
+                   class="secondary-btn">
+                    List Equipment
+                </a>
+            }
+        </div>
+    </section>
+
+</div>
+
+<script>
+    let rentItCurrentSlide = 0;
+    let rentItTimer;
+
+    const rentItSlides = document.querySelectorAll(".rentit-slide");
+    const rentItDots = document.querySelectorAll(".slide-dot");
+
+    function showRentItSlide(index) {
+        if (!rentItSlides.length) return;
+
+        rentItCurrentSlide = (index + rentItSlides.length) % rentItSlides.length;
+
+        rentItSlides.forEach((slide, i) => {
+            slide.classList.toggle("active", i === rentItCurrentSlide);
+        });
+
+        rentItDots.forEach((dot, i) => {
+            dot.classList.toggle("active", i === rentItCurrentSlide);
+        });
+
+        restartRentItTimer();
+    }
+
+    function changeRentItSlide(direction) {
+        showRentItSlide(rentItCurrentSlide + direction);
+    }
+
+    function restartRentItTimer() {
+        clearInterval(rentItTimer);
+
+        rentItTimer = setInterval(() => {
+            showRentItSlide(rentItCurrentSlide + 1);
+        }, 4000);
+    }
+
+    if (rentItSlides.length) {
+        restartRentItTimer();
+    }
+</script>

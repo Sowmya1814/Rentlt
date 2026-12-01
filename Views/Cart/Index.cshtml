@@ -1,0 +1,98 @@
+@model IEnumerable<RentIt.Models.Equipment>
+
+@{
+    ViewData["Title"] = "My Cart";
+}
+
+<div class="container py-4">
+    <h2 class="mb-2">My Cart</h2>
+    <p class="text-muted mb-4">Review the equipment you have added.</p>
+
+    @if (TempData["CartMessage"] != null)
+    {
+        <div class="alert alert-info">
+            @TempData["CartMessage"]
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="text-center py-5">
+            <h4>Your cart is empty</h4>
+            <p class="text-muted">Explore equipment and add what you need.</p>
+            <a asp-controller="Equipments"
+               asp-action="Index"
+               class="btn btn-primary">
+                Explore Equipment
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var item in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm">
+                        @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                        {
+                            <img src="@item.ImageUrl"
+                                 class="card-img-top"
+                                 alt="@item.Name"
+                                 style="height:210px; object-fit:cover;" />
+                        }
+                        else
+                        {
+                            <div class="bg-light d-flex align-items-center justify-content-center"
+                                 style="height:210px;">
+                                No image available
+                            </div>
+                        }
+
+                        <div class="card-body">
+                            <small class="text-muted">
+                                @(item.Category?.Name ?? "Uncategorized")
+                            </small>
+
+                            <h5 class="mt-2">@item.Name</h5>
+
+                            <h5 class="text-primary">
+                                ₹@item.DailyRate.ToString("N0")
+                                <small class="text-muted">/ day</small>
+                            </h5>
+
+                            <p class="text-muted mb-3">
+                                Security Deposit:
+                                ₹@item.DepositAmount.ToString("N0")
+                            </p>
+
+                            <div class="d-flex gap-2">
+                                <a asp-controller="Equipments"
+                                   asp-action="Details"
+                                   asp-route-id="@item.EquipmentId"
+                                   class="btn btn-outline-secondary flex-fill">
+                                    View Details
+                                </a>
+
+                                <form asp-controller="Cart"
+                                      asp-action="Remove"
+                                      method="post">
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="equipmentId"
+                                           value="@item.EquipmentId" />
+
+                                    <button type="submit"
+                                            class="btn btn-outline-danger">
+                                        Remove
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

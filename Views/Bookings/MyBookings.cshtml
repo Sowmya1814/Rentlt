@@ -1,0 +1,78 @@
+
+@model IEnumerable<RentIt.Models.Booking>
+
+@{
+    ViewData["Title"] = "My Bookings";
+}
+
+<div class="container mt-4 mb-5">
+    <h2 class="mb-4">My Bookings</h2>
+
+    @if (TempData["BookingSuccess"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["BookingSuccess"]
+        </div>
+    }
+
+    @if (TempData["BookingError"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["BookingError"]
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">
+            You have not made any bookings yet.
+            <a asp-controller="Equipments" asp-action="Index">
+                Browse equipment
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Equipment</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Rental Amount</th>
+                        <th>Deposit</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var booking in Model)
+                    {
+                        <tr>
+                            <td>@booking.BookingId</td>
+                            <td>
+                                @(booking.Equipment?.Name ?? "Equipment unavailable")
+                            </td>
+                            <td>@booking.StartDate.ToString("dd-MM-yyyy")</td>
+                            <td>@booking.EndDate.ToString("dd-MM-yyyy")</td>
+                            <td>₹@booking.TotalAmount.ToString("N2")</td>
+                            <td>₹@booking.DepositAmount.ToString("N2")</td>
+                            <td>
+                                <span class="badge bg-secondary">
+                                    @booking.Status
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <a asp-controller="Equipments"
+       asp-action="Index"
+       class="btn btn-primary mt-3">
+        Browse Equipment
+    </a>
+</div>

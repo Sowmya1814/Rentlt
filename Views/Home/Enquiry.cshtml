@@ -1,0 +1,35 @@
+
+@{
+    ViewData["Title"] = "Enquiry";
+}
+
+<div class="account-page">
+    <h2>Contact RentIt</h2>
+    <p class="text-center text-muted">Have a question? We're happy to help!</p>
+
+    <form>
+        <div class="mb-3">
+            <label class="form-label">Your Name</label>
+            <input type="text" class="form-control" placeholder="Enter your name" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-control" placeholder="Enter your email" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Subject</label>
+            <input type="text" class="form-control" placeholder="Enter enquiry subject" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Your Message</label>
+            <textarea class="form-control" rows="4" placeholder="Type your question..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">
+            Submit Enquiry
+        </button>
+    </form>
+</div>

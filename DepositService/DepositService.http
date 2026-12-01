@@ -1,0 +1,6 @@
+@DepositService_HostAddress = http://localhost:5027
+
+GET {{DepositService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

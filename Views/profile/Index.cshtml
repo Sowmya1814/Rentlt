@@ -1,0 +1,46 @@
+
+@model RentIt.Models.ApplicationUser
+
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<div class="container py-4">
+    <div class="account-page">
+        <h2>My Profile</h2>
+        <p class="text-center text-muted">View your account details</p>
+
+        @if (TempData["ProfileSuccess"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["ProfileSuccess"]
+            </div>
+        }
+
+        <div class="mb-3">
+            <label class="form-label">Full Name</label>
+            <input class="form-control" value="@Model.FullName" readonly />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Email Address</label>
+            <input class="form-control" value="@Model.Email" readonly />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Phone Number</label>
+            <input class="form-control"
+                   value="@(Model.PhoneNumber ?? "Not provided")"
+                   readonly />
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label">Account Role</label>
+            <input class="form-control" value="@Model.Role" readonly />
+        </div>
+
+        <a asp-action="Edit" class="btn btn-primary w-100">
+            Edit Profile
+        </a>
+    </div>
+</div>

@@ -1,0 +1,84 @@
+
+@model IEnumerable<RentIt.Models.Equipment>
+
+@foreach (var item in Model)
+{
+    var categoryName = item.Category?.Name ?? "Uncategorized";
+    var description = string.IsNullOrWhiteSpace(item.Description)
+        ? "Equipment available for your needs."
+        : item.Description;
+
+    <div class="rentit-card equipment-item">
+        <div class="rentit-image-wrap">
+            @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+            {
+                <img src="@item.ImageUrl"
+                     class="rentit-image"
+                     alt="@item.Name"
+                     loading="lazy"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <div class="rentit-no-image" style="display:none;">
+                    Image unavailable
+                </div>
+            }
+            else
+            {
+                <div class="rentit-no-image">No product image added</div>
+            }
+
+            <span class="rentit-status @(item.IsAvailable ? "" : "rentit-unavailable")">
+                @(item.IsAvailable ? "AVAILABLE" : "UNAVAILABLE")
+            </span>
+        </div>
+
+        <div class="rentit-card-body">
+            <div class="rentit-category">@categoryName</div>
+            <h5 class="rentit-name">@item.Name</h5>
+            <p class="rentit-description">@description</p>
+
+            <div class="rentit-price-row">
+                <div>
+                    <div class="rentit-price">₹@item.DailyRate.ToString("N0")</div>
+                    <div class="rentit-per-day">per day</div>
+                </div>
+                <div class="rentit-deposit">
+                    <div>Security deposit</div>
+                    <strong>₹@item.DepositAmount.ToString("N0")</strong>
+                </div>
+            </div>
+
+            <div class="rentit-actions">
+                <a asp-action="Details"
+                   asp-route-id="@item.EquipmentId"
+                   class="rentit-details">View Details ↗</a>
+
+                @if (User.IsInRole("Owner"))
+                {
+                    <a asp-action="Edit"
+                       asp-route-id="@item.EquipmentId"
+                       class="rentit-edit">Edit</a>
+
+                    <a asp-action="Delete"
+                       asp-route-id="@item.EquipmentId"
+                       class="rentit-delete">Delete</a>
+                }
+                else if (User.IsInRole("Renter") && item.IsAvailable)
+                {
+                    <form asp-controller="Cart"
+                          asp-action="Add"
+                          method="post">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="equipmentId"
+                               value="@item.EquipmentId" />
+
+                        <button type="submit" class="rentit-cart-btn">
+                            🛒 Add to Cart
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+}
