@@ -1,0 +1,51 @@
+services:
+  listing:
+    image: rentit-listing:1.0
+    container_name: rentit-listing
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__ListingDb: "${LISTING_DB}"
+      Jwt__Key: "${JWT_KEY}"
+      Jwt__Issuer: "${JWT_ISSUER}"
+      Jwt__Audience: "${JWT_AUDIENCE}"
+      Redis__ConnectionString: "redis:6379"
+    depends_on:
+      - redis
+
+  booking:
+    image: rentit-booking:1.0
+    container_name: rentit-booking
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__BookingDb: "${BOOKING_DB}"
+      Jwt__Key: "${JWT_KEY}"
+      Jwt__Issuer: "${JWT_ISSUER}"
+      Jwt__Audience: "${JWT_AUDIENCE}"
+
+  deposit:
+    image: rentit-deposit:1.0
+    container_name: rentit-deposit
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DepositDb: "${DEPOSIT_DB}"
+      Jwt__Key: "${JWT_KEY}"
+      Jwt__Issuer: "${JWT_ISSUER}"
+      Jwt__Audience: "${JWT_AUDIENCE}"
+
+  gateway:
+    image: rentit-gateway:1.0
+    container_name: rentit-gateway
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    ports:
+      - "127.0.0.1:6236:5236"
+    volumes:
+      - ./RentItGateway/ocelot.docker.json:/app/ocelot.json:ro
+    depends_on:
+      - listing
+      - booking
+      - deposit
+
+  redis:
+    image: redis:8-alpine
+    container_name: rentit-redis

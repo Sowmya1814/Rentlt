@@ -1,0 +1,26 @@
+name: rentit-servicebus
+
+services:
+  emulator:
+    container_name: rentit-servicebus
+    image: mcr.microsoft.com/azure-messaging/servicebus-emulator:latest
+    volumes:
+      - ./Config.json:/ServiceBus_Emulator/ConfigFiles/Config.json
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:5300:5300"
+    environment:
+      SQL_SERVER: mssql
+      MSSQL_SA_PASSWORD: "${SB_SQL_PASSWORD:?Password required}"
+      ACCEPT_EULA: "${SB_ACCEPT_EULA:?License acceptance required}"
+      SQL_WAIT_INTERVAL: "60"
+    depends_on:
+      - mssql
+
+  mssql:
+    container_name: rentit-servicebus-sql
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "${SB_ACCEPT_EULA:?License acceptance required}"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: "${SB_SQL_PASSWORD:?Password required}"

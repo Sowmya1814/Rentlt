@@ -1,0 +1,688 @@
+{
+  "item": [
+    {
+      "event": [
+        {
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    pm.collectionVariables.set(\"token\", pm.response.json().token);",
+              "}"
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "name": "Login - Generate JWT",
+      "request": {
+        "body": {
+          "raw": "{\"email\":\"{{email}}\",\"password\":\"{{password}}\"}",
+          "mode": "raw"
+        },
+        "url": "{{authUrl}}/api/auth/login",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Listing Service",
+      "item": [
+        {
+          "name": "POST - Listing Service",
+          "request": {
+            "body": {
+              "raw": "{\r\n  \"description\": \"Camera for rent\",\r\n  \"isAvailable\": true,\r\n  \"name\": \"Newman Test Equipment\",\r\n  \"dailyRate\": 500,\r\n  \"depositAmount\": 2000,\r\n  \"imageUrl\": \"/images/camera.jpg\",\r\n  \"categoryId\": 1\r\n}",
+              "mode": "raw"
+            },
+            "url": "{{gatewayUrl}}/api/listing/Equipments",
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    const id = pm.response.json().equipmentId;",
+                  "    if (Number.isInteger(id) && id > 0) {",
+                  "        pm.collectionVariables.set('equipmentId', id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "test"
+            }
+          ]
+        },
+        {
+          "name": "GET - Listing Service",
+          "request": {
+            "url": "{{gatewayUrl}}/api/listing/Equipments",
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "test"
+            }
+          ]
+        },
+        {
+          "name": "GET BY ID - Listing Service",
+          "request": {
+            "url": "{{gatewayUrl}}/api/listing/Equipments/{{equipmentId}}",
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "script": {
+                "exec": [
+                  "const id = pm.collectionVariables.get('equipmentId');",
+                  "if (!id || !/^[1-9][0-9]*$/.test(String(id))) {",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "prerequest"
+            },
+            {
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "test"
+            }
+          ]
+        },
+        {
+          "name": "PUT - Listing Service",
+          "request": {
+            "body": {
+              "raw": "{\r\n  \"imageUrl\": \"/images/camera.jpg\",\r\n  \"depositAmount\": 2000,\r\n  \"dailyRate\": 600,\r\n  \"equipmentId\": {{equipmentId}},\r\n  \"name\": \"Newman Test Equipment\",\r\n  \"categoryId\": 1,\r\n  \"isAvailable\": true,\r\n  \"description\": \"Camera for rent\"\r\n}",
+              "mode": "raw"
+            },
+            "url": "{{gatewayUrl}}/api/listing/Equipments/{{equipmentId}}",
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "script": {
+                "exec": [
+                  "const id = pm.collectionVariables.get('equipmentId');",
+                  "if (!id || !/^[1-9][0-9]*$/.test(String(id))) {",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "prerequest"
+            },
+            {
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 204', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "test"
+            }
+          ]
+        },
+        {
+          "name": "DELETE - Listing Service",
+          "request": {
+            "url": "{{gatewayUrl}}/api/listing/Equipments/{{equipmentId}}",
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "script": {
+                "exec": [
+                  "const id = pm.collectionVariables.get('equipmentId');",
+                  "if (!id || !/^[1-9][0-9]*$/.test(String(id))) {",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "prerequest"
+            },
+            {
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 204', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "test"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Booking Service",
+      "item": [
+        {
+          "name": "POST - Booking Service",
+          "request": {
+            "body": {
+              "raw": "{\r\n  \"startDate\": \"2026-12-03T08:30:08\",\r\n  \"status\": \"Pending\",\r\n  \"endDate\": \"2026-12-05T08:30:08\",\r\n  \"customerId\": 101,\r\n  \"equipmentId\": 1,\r\n  \"totalAmount\": 1000\r\n}",
+              "mode": "raw"
+            },
+            "url": "{{gatewayUrl}}/api/booking/Bookings",
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    const id = pm.response.json().bookingId;",
+                  "    if (Number.isInteger(id) && id > 0) {",
+                  "        pm.collectionVariables.set('bookingId', id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "test"
+            }
+          ]
+        },
+        {
+          "name": "GET - Booking Service",
+          "request": {
+            "url": "{{gatewayUrl}}/api/booking/Bookings",
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "test"
+            }
+          ]
+        },
+        {
+          "name": "GET BY ID - Booking Service",
+          "request": {
+            "url": "{{gatewayUrl}}/api/booking/Bookings/{{bookingId}}",
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "script": {
+                "exec": [
+                  "const id = pm.collectionVariables.get('bookingId');",
+                  "if (!id || !/^[1-9][0-9]*$/.test(String(id))) {",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "prerequest"
+            },
+            {
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "test"
+            }
+          ]
+        },
+        {
+          "name": "PUT - Booking Service",
+          "request": {
+            "body": {
+              "raw": "{\r\n  \"startDate\": \"2026-12-03T08:30:08\",\r\n  \"bookingId\": {{bookingId}},\r\n  \"status\": \"Pending\",\r\n  \"endDate\": \"2026-12-05T08:30:08\",\r\n  \"customerId\": 101,\r\n  \"equipmentId\": 1,\r\n  \"totalAmount\": 1200\r\n}",
+              "mode": "raw"
+            },
+            "url": "{{gatewayUrl}}/api/booking/Bookings/{{bookingId}}",
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "script": {
+                "exec": [
+                  "const id = pm.collectionVariables.get('bookingId');",
+                  "if (!id || !/^[1-9][0-9]*$/.test(String(id))) {",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "prerequest"
+            },
+            {
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 204', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "test"
+            }
+          ]
+        },
+        {
+          "name": "DELETE - Booking Service",
+          "request": {
+            "url": "{{gatewayUrl}}/api/booking/Bookings/{{bookingId}}",
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "script": {
+                "exec": [
+                  "const id = pm.collectionVariables.get('bookingId');",
+                  "if (!id || !/^[1-9][0-9]*$/.test(String(id))) {",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "prerequest"
+            },
+            {
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 204', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "test"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Deposit Service",
+      "item": [
+        {
+          "name": "POST - Deposit Service",
+          "request": {
+            "body": {
+              "raw": "{\r\n  \"customerId\": 101,\r\n  \"amount\": 2000,\r\n  \"bookingId\": 1,\r\n  \"status\": \"Pending\"\r\n}",
+              "mode": "raw"
+            },
+            "url": "{{gatewayUrl}}/api/deposit/Deposits",
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    const id = pm.response.json().depositId;",
+                  "    if (Number.isInteger(id) && id > 0) {",
+                  "        pm.collectionVariables.set('depositId', id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "test"
+            }
+          ]
+        },
+        {
+          "name": "GET - Deposit Service",
+          "request": {
+            "url": "{{gatewayUrl}}/api/deposit/Deposits",
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "test"
+            }
+          ]
+        },
+        {
+          "name": "GET BY ID - Deposit Service",
+          "request": {
+            "url": "{{gatewayUrl}}/api/deposit/Deposits/{{depositId}}",
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "script": {
+                "exec": [
+                  "const id = pm.collectionVariables.get('depositId');",
+                  "if (!id || !/^[1-9][0-9]*$/.test(String(id))) {",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "prerequest"
+            },
+            {
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "test"
+            }
+          ]
+        },
+        {
+          "name": "PUT - Deposit Service",
+          "request": {
+            "body": {
+              "raw": "{\r\n  \"customerId\": 101,\r\n  \"depositId\": {{depositId}},\r\n  \"amount\": 2500,\r\n  \"bookingId\": 1,\r\n  \"status\": \"Pending\"\r\n}",
+              "mode": "raw"
+            },
+            "url": "{{gatewayUrl}}/api/deposit/Deposits/{{depositId}}",
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "script": {
+                "exec": [
+                  "const id = pm.collectionVariables.get('depositId');",
+                  "if (!id || !/^[1-9][0-9]*$/.test(String(id))) {",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "prerequest"
+            },
+            {
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 204', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "test"
+            }
+          ]
+        },
+        {
+          "name": "DELETE - Deposit Service",
+          "request": {
+            "url": "{{gatewayUrl}}/api/deposit/Deposits/{{depositId}}",
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "script": {
+                "exec": [
+                  "const id = pm.collectionVariables.get('depositId');",
+                  "if (!id || !/^[1-9][0-9]*$/.test(String(id))) {",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "prerequest"
+            },
+            {
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 204', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              },
+              "listen": "test"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "gatewayUrl",
+      "value": "http://localhost:5236"
+    },
+    {
+      "key": "authUrl",
+      "value": "http://localhost:5256"
+    },
+    {
+      "key": "email",
+      "value": "admin@rentit.com"
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "equipmentId",
+      "value": ""
+    },
+    {
+      "key": "bookingId",
+      "value": ""
+    },
+    {
+      "key": "depositId",
+      "value": ""
+    }
+  ],
+  "info": {
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "name": "RentIt Microservices API",
+    "description": "JWT Authentication and CRUD APIs through Ocelot Gateway"
+  }
+}
