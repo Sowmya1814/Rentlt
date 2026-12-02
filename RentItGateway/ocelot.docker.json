@@ -1,0 +1,93 @@
+{
+  "Routes": [
+    {
+      "DownstreamPathTemplate": "/api/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "listing",
+          "Port": 5195
+        }
+      ],
+      "UpstreamPathTemplate": "/api/listing/{everything}",
+      "UpstreamHttpMethod": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ],
+      "SwaggerKey": "listing"
+    },
+    {
+      "DownstreamPathTemplate": "/api/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "booking",
+          "Port": 5274
+        }
+      ],
+      "UpstreamPathTemplate": "/api/booking/{everything}",
+      "UpstreamHttpMethod": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ],
+      "SwaggerKey": "booking"
+    },
+    {
+      "DownstreamPathTemplate": "/api/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "deposit",
+          "Port": 5027
+        }
+      ],
+      "UpstreamPathTemplate": "/api/deposit/{everything}",
+      "UpstreamHttpMethod": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ],
+      "SwaggerKey": "deposit"
+    }
+  ],
+  "SwaggerEndPoints": [
+    {
+      "Key": "listing",
+      "Config": [
+        {
+          "Name": "Listing Service",
+          "Version": "v1",
+          "Url": "http://listing:5195/swagger/v1/swagger.json"
+        }
+      ]
+    },
+    {
+      "Key": "booking",
+      "Config": [
+        {
+          "Name": "Booking Service",
+          "Version": "v1",
+          "Url": "http://booking:5274/swagger/v1/swagger.json"
+        }
+      ]
+    },
+    {
+      "Key": "deposit",
+      "Config": [
+        {
+          "Name": "Deposit Service",
+          "Version": "v1",
+          "Url": "http://deposit:5027/swagger/v1/swagger.json"
+        }
+      ]
+    }
+  ],
+  "GlobalConfiguration": {
+    "BaseUrl": "http://localhost:5236"
+  }
+}

@@ -41,6 +41,9 @@ jobs:
       - name: Build MCP Server
         run: dotnet build RentItMcp --configuration Release
 
+      - name: Build Azure Functions
+        run: dotnet build RentItFunctions --configuration Release
+
       - name: Run unit tests
         run: dotnet test RentIt.Tests/RentIt.Tests.csproj --configuration Release
 
@@ -52,4 +55,3 @@ jobs:
         with:
           name: RentIt-Application
           path: publish/
-

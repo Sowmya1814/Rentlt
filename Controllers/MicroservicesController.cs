@@ -15,15 +15,18 @@ namespace RentIt.Controllers
         private readonly IHttpClientFactory _clientFactory;
         private readonly JwtTokenService _jwtTokenService;
         private readonly ApplicationDbContext _context;
+        private readonly IConfiguration _configuration;
 
         public MicroservicesController(
             IHttpClientFactory clientFactory,
             JwtTokenService jwtTokenService,
-            ApplicationDbContext context)
+            ApplicationDbContext context,
+            IConfiguration configuration)
         {
             _clientFactory = clientFactory;
             _jwtTokenService = jwtTokenService;
             _context = context;
+            _configuration = configuration;
         }
 
         public async Task<IActionResult> Index()
@@ -49,6 +52,9 @@ namespace RentIt.Controllers
         private async Task<IActionResult> LoadData<T>(
             string endpoint, string viewName)
         {
+            if (!_configuration.GetValue<bool>("FeatureManagement:MicroservicesDashboard", true))
+                return NotFound("Microservices Dashboard is disabled.");
+
             var userId = User.FindFirstValue(
                 ClaimTypes.NameIdentifier);
 
